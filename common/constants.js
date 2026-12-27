@@ -32,6 +32,9 @@ export const MESSAGE_TYPES = {
   EXTRACT_RECIPE: "EXTRACT_RECIPE",
   CREATE_RECIPE_FROM_DESCRIPTION: "CREATE_RECIPE_FROM_DESCRIPTION",
 
+  // Free saves left and purchased credits
+  GET_QUOTA: "GET_QUOTA",
+
   // UI
   SHOW_BUBBLE: "SHOW_BUBBLE",
 };
@@ -47,6 +50,6 @@ export const ERROR_CODES = {
   CLIENT_ERROR: "client_error", // 4xx errors (non-auth)
   NOT_FOUND: "not_found", // 404 specifically
   VALIDATION_ERROR: "validation_error", // 400/422
-  QUOTA_EXCEEDED: "quota_exceeded", // 429 daily limit reached
+  QUOTA_EXCEEDED: "quota_exceeded", // 429 daily or monthly limit reached
   EMAIL_NOT_VERIFIED: "email_not_verified", // 403: signed in, email not verified yet
 };

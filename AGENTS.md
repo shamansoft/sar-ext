@@ -53,7 +53,8 @@ This is a Chrome Extension (Manifest V3) that saves recipes from websites to Goo
 - Posts to `POST /v1/recipes/custom?compression=gzip` with compressed description
 
 **Options Page** (`options/`)
-- Extension configuration: Account (sign out) and About sections only
+- Extension configuration: Account (quota and credits, sign out) and About sections only
+- Quota wording lives in `common/quota-format.js`; keep `formatQuota` the same as the app's `QuotaFormatter` (sar-kmp)
 
 **Shared Design System** (`common/`)
 - `common/theme.css` — shared design tokens (warm-neutral palette, single accent, hairline borders, 8px radius, motion tokens) and the Hanken Grotesk font, loaded via a remote Google Fonts `@import` at the top of the file. Link this stylesheet **before** any page-specific CSS in every HTML page. Legacy token aliases have been removed; use the canonical tokens directly. (Self-hosting the woff2 files under `common/fonts/` and switching to `@font-face` would remove the remote dependency / FOUT, but is not yet done.)
@@ -86,7 +87,8 @@ Required environment variables:
 - `POST /v1/recipes?compression=gzip` — save recipe from a web page (HTML + URL)
 - `POST /v1/recipes/custom?compression=gzip` — create recipe from plain-text description
 - Both endpoints accept GZIP-compressed + Base64-encoded content via `transformContent()`
-- Both go through `postToBackend()` in `background/services/api.js` (token, request, error mapping, `email_not_verified` retry); add new backend calls there
+- `GET /v1/user/quota` — free saves left today and this month, and purchased credits; shown in Settings → Account
+- All go through `callBackend()` in `background/services/api.js` (token, request, error mapping, `email_not_verified` retry); add new backend calls there
 
 ### Known Issues / Gotchas
 
@@ -133,7 +135,7 @@ Use **Save-A-Recipe** for the extension and service in all product copy.
 ## Cross-repo (SAR) notes
 This extension is one of four SAR repos: `sar-ext` (this), `sar-kmp` (client app),
 `sar-srv` (backend), `sar-infra` (infrastructure).
-- **Backend API contract (`sar-srv`):** `POST /v1/recipes?compression=gzip` (save from page) and `POST /v1/recipes/custom?compression=gzip` (create from description). Both take GZIP+Base64 content and return the final result synchronously (`title`, `driveFileUrl`/`driveUrl`, `isRecipe`); HTTP 429 = quota exceeded; HTTP 403 `{"error": "email_not_verified"}` = email not verified (the `email_verified` claim is fixed at token issue, so `postToBackend()` in `api.js` retries once with `getIdToken(true)`, then shows a "verify in the Save-A-Recipe app" message). The single-bubble feedback model depends on this synchronous response.
+- **Backend API contract (`sar-srv`):** `POST /v1/recipes?compression=gzip` (save from page) and `POST /v1/recipes/custom?compression=gzip` (create from description). Both take GZIP+Base64 content and return the final result synchronously (`title`, `driveFileUrl`/`driveUrl`, `isRecipe`); HTTP 429 = quota exceeded, with the reset time in `resetsAt`; HTTP 403 `{"error": "email_not_verified"}` = email not verified (the `email_verified` claim is fixed at token issue, so `callBackend()` in `api.js` retries once with `getIdToken(true)`, then shows a "verify in the Save-A-Recipe app" message). The single-bubble feedback model depends on this synchronous response.
 - **Auth / Firebase:** Shared Firebase project configured at build time. The extension authenticates with Firebase ID tokens; the backend stores Google OAuth tokens encrypted in Firestore and owns Drive folder assignment. `sar-kmp` shares the same Firebase auth backend.
 
 ## Product context

@@ -39,13 +39,20 @@ describe("getUserFriendlyMessage", () => {
 
   it.each([
     [404, "The requested resource was not found."],
-    [429, "You've reached your daily recipe limit. Try again tomorrow."],
+    [429, "You've used your free recipe saves. Please try again later."],
     [409, "There was a problem with your request. Please try again."],
     [503, "The server encountered an error. Please try again later."],
     [undefined, "Unable to connect. Please check your internet connection."],
     [302, "An unexpected error occurred. Please try again."],
   ])("maps status %s to its message", (status, expected) => {
     expect(getUserFriendlyMessage(status, "raw", {})).toBe(expected);
+  });
+
+  it("tells when free saves return for a 429 with a reset time", () => {
+    const resetsAt = new Date(2026, 11, 31, 16, 0).toISOString();
+    expect(getUserFriendlyMessage(429, "x", { resetsAt })).toBe(
+      "You've used your free recipe saves. You get more on 12/31/2026 16:00.",
+    );
   });
 
   it("passes short validation messages through for 400 and 422", () => {

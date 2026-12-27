@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const AdmZip = require("adm-zip");
-const { sharedFiles } = require("../scripts/runtime-files");
+const { sharedFiles, chromeOnlyFiles } = require("../scripts/runtime-files");
 const { packageExtension } = require("../scripts/zip-extension");
 
 const background = "dist/background.bundle.js";
@@ -64,4 +64,19 @@ it.each([
 it("fails if a required bundle is missing", () => {
   fs.unlinkSync(path.join(buildDir, background));
   expect(() => packageExtension(buildDir, false)).toThrow("ENOENT");
+});
+
+it("packages every module that a packaged page script imports", () => {
+  const root = path.join(__dirname, "..");
+  const packaged = [...sharedFiles, ...chromeOnlyFiles];
+  const missing = packaged
+    .filter((file) => file.endsWith(".js"))
+    .flatMap((file) => {
+      const source = fs.readFileSync(path.join(root, file), "utf8");
+      return [...source.matchAll(/^(?:import|\} from) .*?"(\.[^"]+)";$/gm)].map(([, target]) =>
+        path.posix.join(path.posix.dirname(file), target),
+      );
+    })
+    .filter((target) => !packaged.includes(target));
+  expect(missing).toEqual([]);
 });
