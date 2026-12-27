@@ -7,6 +7,8 @@ import { logError } from "../common/error-handler.js";
 import { MESSAGE_TYPES, STORAGE_KEYS } from "../common/constants.js";
 
 const extension = globalThis.browser ?? globalThis.chrome;
+/* global __FIREFOX__ */
+const isFirefox = typeof __FIREFOX__ !== "undefined" && __FIREFOX__;
 
 let isInitialized = false;
 
@@ -216,11 +218,14 @@ async function handleActionClick(tab) {
 // Set up context menu for extension
 async function setupContextMenu() {
   await extension.contextMenus.removeAll();
-  extension.contextMenus.create({
-    id: "save-a-recipe-settings",
-    title: "Settings",
-    contexts: ["action"],
-  });
+  // Chrome adds its own "Options" item that opens the same page.
+  if (isFirefox) {
+    extension.contextMenus.create({
+      id: "save-a-recipe-settings",
+      title: "Settings",
+      contexts: ["action"],
+    });
+  }
 
   extension.contextMenus.create({
     id: "save-a-recipe-logout",

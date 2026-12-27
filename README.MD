@@ -193,7 +193,7 @@ The extension asks for as little access as it can:
 - `activeTab` + `scripting` - When you click the toolbar button, inject the recipe extractor into
   that one tab. There are no static content scripts and no access to other sites or tabs.
 - `storage` - Store sign-in state
-- `contextMenus` - Toolbar right-click menu (Settings, Log Out, Create Recipe)
+- `contextMenus` - Toolbar right-click menu (Log Out, Create Recipe; Settings in Firefox only, as Chrome adds its own Options item)
 - `identity` - Google Sign-In
 - `offscreen` (Chrome only) - Firebase authentication document
 - Host access: only the backend host from `API_BASE_URL`. Local builds whose `API_BASE_URL`
