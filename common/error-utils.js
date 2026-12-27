@@ -132,6 +132,10 @@ export function getUserFriendlyMessage(statusCode, errorMessage, errorData) {
       return quotaExceededMessage(errorData);
 
     case ERROR_CATEGORIES.CLIENT_ERROR:
+      // Storage was never connected, or the user removed the app's access at Google or Dropbox
+      if (statusCode === 428) {
+        return "Your recipe storage isn't connected. Connect Google Drive or Dropbox in the Save-A-Recipe app, then try again.";
+      }
       // For validation errors, use the actual message if it's helpful
       if (statusCode === 400 || statusCode === 422) {
         // Check if error message is user-friendly (not too technical)

@@ -27,6 +27,7 @@ recipes are then viewable from Drive or the `sar-kmp` mobile/desktop app.
   - Recipe Creator: standalone window to create a recipe from a plain-text description (`POST /v1/recipes/custom`).
   - Single in-page feedback bubble (the only feedback surface; OS notifications removed); non-recipe detection; categorized, user-friendly error messages incl. quota (HTTP 429).
   - Unverified email (HTTP 403 `email_not_verified`): one retry with a force-refreshed token, then "Please verify your email in the Save-A-Recipe app" (`errorCode: email_not_verified`). The extension has no verification UI.
+  - Storage not connected, or its access removed (HTTP 428): the bubble asks to connect Google Drive or Dropbox in the Save-A-Recipe app. The extension has no connect UI.
   - Options page (Account with free saves left and purchased credits, About) and a context menu (Log Out, Create Recipe from Description; Firefox also gets Settings, as Chrome adds its own Options item).
   - Shared "quiet utility" design system (`common/theme.css`): warm-neutral palette, single terracotta accent, hairline borders, 8px radius, restrained motion, reduced-motion support.
 - **In progress:** Desktop Firefox packaging and Firebase authentication are implemented. Live Mac testing, Google OAuth configuration, and Mozilla signing remain pending.

@@ -40,6 +40,10 @@ describe("getUserFriendlyMessage", () => {
   it.each([
     [404, "The requested resource was not found."],
     [429, "You've used your free recipe saves. Please try again later."],
+    [
+      428,
+      "Your recipe storage isn't connected. Connect Google Drive or Dropbox in the Save-A-Recipe app, then try again.",
+    ],
     [409, "There was a problem with your request. Please try again."],
     [503, "The server encountered an error. Please try again later."],
     [undefined, "Unable to connect. Please check your internet connection."],
