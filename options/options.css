@@ -91,6 +91,45 @@ h2 {
   font-weight: 600;
 }
 
+/* Free saves left and purchased credits */
+.quota {
+  margin: var(--space-lg) 0;
+  padding: var(--space-lg) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.quota h3 {
+  font: var(--t-body);
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: var(--space-md);
+}
+
+.quota dl:not([hidden]) {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.quota dt {
+  font: var(--t-label);
+  color: var(--ink-soft);
+}
+
+.quota dd {
+  font: var(--t-body);
+  color: var(--ink);
+}
+
+.quota .quota-detail {
+  font: var(--t-meta);
+  color: var(--ink-soft);
+}
+
+.quota .btn {
+  margin-top: var(--space-md);
+}
+
 /* Buttons */
 .btn {
   padding: 12px 24px;

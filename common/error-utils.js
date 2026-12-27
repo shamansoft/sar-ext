@@ -3,6 +3,7 @@
  */
 
 import { ERROR_CODES } from "./constants.js";
+import { quotaExceededMessage } from "./quota-format.js";
 
 /**
  * Backend error code sent as `403 {"error": "email_not_verified"}` when the user's
@@ -128,7 +129,7 @@ export function getUserFriendlyMessage(statusCode, errorMessage, errorData) {
       return "The requested resource was not found.";
 
     case ERROR_CATEGORIES.RATE_LIMITED:
-      return "You've reached your daily recipe limit. Try again tomorrow.";
+      return quotaExceededMessage(errorData);
 
     case ERROR_CATEGORIES.CLIENT_ERROR:
       // For validation errors, use the actual message if it's helpful

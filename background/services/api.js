@@ -62,6 +62,21 @@ export function setupApi() {
 
       return true;
     }
+
+    if (message.type === MESSAGE_TYPES.GET_QUOTA) {
+      getQuota()
+        .then((quota) => sendResponse({ success: true, quota }))
+        .catch((error) => {
+          logError("Quota load error", error);
+          sendResponse({
+            success: false,
+            error: error.message,
+            errorCode: error.code || ERROR_CODES.UNKNOWN_ERROR,
+          });
+        });
+
+      return true;
+    }
   });
 }
 
@@ -101,7 +116,8 @@ function isSessionError(error) {
 }
 
 /**
- * POSTs a JSON payload to the backend with the user's Firebase ID token.
+ * Calls the backend with the user's Firebase ID token: a POST with a JSON payload, or a GET when
+ * there is no payload.
  *
  * On `403 {"error": "email_not_verified"}` it forces a token refresh and retries once.
  * The `email_verified` claim is fixed when a token is issued, so without the refresh a user
@@ -110,26 +126,26 @@ function isSessionError(error) {
  * response is kept so the user still sees the verify message.
  *
  * @param {string} path - Path and query, e.g. "/v1/recipes?compression=gzip"
- * @param {() => Promise<Object>} buildPayload - Builds the request body. Called after the
- *   token is read, so a signed-out user fails before the content is compressed.
+ * @param {(() => Promise<Object>)|null} buildPayload - Builds the request body. Called after the
+ *   token is read, so a signed-out user fails before the content is compressed. Null sends a GET.
  * @param {string} logLabel - Message used when logging a failed request
  * @returns {Promise<Object>} Parsed JSON body of the successful response
  * @throws {Error} With a user-friendly message, `code`, `statusCode` and `originalMessage`
  */
-async function postToBackend(path, buildPayload, logLabel) {
+async function callBackend(path, buildPayload, logLabel) {
   const url = `${ENV.API_BASE_URL}${path}`;
   const cachedToken = await authManager.getIdToken();
-  const body = JSON.stringify(await buildPayload());
+  const body = buildPayload ? JSON.stringify(await buildPayload()) : undefined;
 
   const send = async (firebaseToken) => {
     const request = {
-      method: "POST",
+      method: buildPayload ? "POST" : "GET",
       headers: {
-        "Content-Type": "application/json",
+        ...(buildPayload && { "Content-Type": "application/json" }),
         Authorization: `Bearer ${firebaseToken}`,
         "X-Extension-ID": ENV.EXTENSION_ID,
       },
-      body,
+      ...(buildPayload && { body }),
     };
     console.log("fetch", url);
     const response = await fetch(url, request);
@@ -230,7 +246,7 @@ async function saveCustomRecipe({ description, title }) {
   }
 
   try {
-    const result = await postToBackend(
+    const result = await callBackend(
       "/v1/recipes/custom?compression=gzip",
       async () => ({
         description: (await transformContent(description)).transformed,
@@ -239,6 +255,18 @@ async function saveCustomRecipe({ description, title }) {
       "Custom recipe API request failed",
     );
     return toSaveResult(result);
+  } catch (error) {
+    throw normalizeAuthError(error);
+  }
+}
+
+/**
+ * Reads the free saves left and the purchased credits. Reading them costs nothing.
+ * @returns {Promise<Object>} Body of GET /v1/user/quota
+ */
+async function getQuota() {
+  try {
+    return await callBackend("/v1/user/quota", null, "Quota request failed");
   } catch (error) {
     throw normalizeAuthError(error);
   }
@@ -260,7 +288,7 @@ export async function saveRecipe(recipeData) {
   }
 
   try {
-    const result = await postToBackend(
+    const result = await callBackend(
       "/v1/recipes?compression=gzip",
       async () => ({
         html: (await transformContent(recipeData.pageContent)).transformed,

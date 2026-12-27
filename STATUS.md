@@ -27,17 +27,15 @@ recipes are then viewable from Drive or the `sar-kmp` mobile/desktop app.
   - Recipe Creator: standalone window to create a recipe from a plain-text description (`POST /v1/recipes/custom`).
   - Single in-page feedback bubble (the only feedback surface; OS notifications removed); non-recipe detection; categorized, user-friendly error messages incl. quota (HTTP 429).
   - Unverified email (HTTP 403 `email_not_verified`): one retry with a force-refreshed token, then "Please verify your email in the Save-A-Recipe app" (`errorCode: email_not_verified`). The extension has no verification UI.
-  - Options page (Account + About) and a context menu (Settings, Log Out, Create Recipe from Description).
+  - Options page (Account with free saves left and purchased credits, About) and a context menu (Settings, Log Out, Create Recipe from Description).
   - Shared "quiet utility" design system (`common/theme.css`): warm-neutral palette, single terracotta accent, hairline borders, 8px radius, restrained motion, reduced-motion support.
 - **In progress:** Desktop Firefox packaging and Firebase authentication are implemented. Live Mac testing, Google OAuth configuration, and Mozilla signing remain pending.
 - **Planned / backlog:**
-  - Quota and credits in Settings → Account, needs `GET /v1/user/quota` in sar-srv ([story](../feature-requests/quota-usage.md), BACKLOG 21).
   - Recipe conflict resolution UI when a cached URL's content changed (US-12, EXT).
   - "Save Recipe" item in the icon context menu (US-15, EXT).
   - Chrome Web Store listing: screenshots, description, privacy policy, ToS (US-17, EXT).
   - CI/CD packaging: automated zip / version bump on release (US-17, EXT).
 - **Known issues:**
-  - The quota message (HTTP 429) says "Try again tomorrow" even when the monthly limit is used up (`common/error-utils.js`).
   - Test coverage gaps: `email-provider.js` has 0% tests; overall ~73.7% statements / ~69.1% branches.
   - `node_modules/.bin/cross-env` can revert from symlink to plain file after some npm ops, breaking `build:local` (see CLAUDE.md for the fix).
 

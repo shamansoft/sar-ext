@@ -27,6 +27,17 @@
                                 Logged in as:
                                 <span id="user-email">user@example.com</span>
                             </p>
+                            <div class="quota" id="quota" aria-live="polite">
+                                <h3>Recipe saves</h3>
+                                <p id="quota-loading">Loading…</p>
+                                <dl id="quota-lines" hidden></dl>
+                                <div id="quota-error" hidden>
+                                    <p>Couldn’t load your quota.</p>
+                                    <button id="quota-retry" class="btn secondary">
+                                        Retry
+                                    </button>
+                                </div>
+                            </div>
                             <button id="logout-button" class="btn danger">
                                 Log Out
                             </button>

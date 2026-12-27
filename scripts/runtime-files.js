@@ -2,6 +2,7 @@
 const sharedFiles = [
   "common/constants.js",
   "common/error-handler.js",
+  "common/quota-format.js",
   "common/theme.css",
   "content/content.js",
   "content/page-content.js",
