@@ -68,7 +68,7 @@ The extension uses environment variable substitution during build:
 - `scripts/substitute-env.js` - Handles template variable replacement
 
 Required environment variables:
-- Extension version comes from `package.json`. Set `VERSION_SUFFIX` for an optional fourth numeric component.
+- Extension version comes from `package.json`. A PR with a change users can see must also bump it there and in `package-lock.json` (`npm version minor --no-git-tag-version`, or `patch` for a fix). Set `VERSION_SUFFIX` for an optional fourth numeric component.
 - `API_BASE_URL` - Backend URL; its host is the manifest's only `host_permissions` entry and CSP `connect-src` API origin. Must be https, except `http://localhost`/`127.0.0.1`, which also adds local dev hosts. The build fails if missing/invalid.
 - `FIREBASE_AUTH_DOMAIN` - Becomes the CSP `frame-src` (no `*.firebaseapp.com` wildcard). The build fails if missing/invalid.
 - `FIREBASE_API_KEY` - Firebase API key for authentication

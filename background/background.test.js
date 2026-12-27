@@ -120,7 +120,11 @@ describe("Background Script", () => {
     expect(chrome.runtime.onInstalled.addListener).toHaveBeenCalled();
   });
 
-  test("creates context menu items on install", async () => {
+  test.each([
+    ["Chrome", false, ["Log Out", "Create Recipe from Description"]],
+    ["Firefox", true, ["Settings", "Log Out", "Create Recipe from Description"]],
+  ])("creates context menu items on install in %s", async (_browser, isFirefox, titles) => {
+    global.__FIREFOX__ = isFirefox;
     jest.isolateModules(() => {
       require("./background.js");
     });
@@ -129,7 +133,7 @@ describe("Background Script", () => {
     await onInstalled();
 
     expect(chrome.contextMenus.removeAll).toHaveBeenCalled();
-    expect(chrome.contextMenus.create).toHaveBeenCalledTimes(3);
+    expect(chrome.contextMenus.create.mock.calls.map(([item]) => item.title)).toEqual(titles);
   });
 
   // Skip this test for now - it's difficult to test the "already initialized" behavior
