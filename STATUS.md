@@ -1,5 +1,5 @@
 # sar-ext — Status
-_Last updated: 2026-11-08_
+_Last updated: 2026-12-26_
 
 ## What this is
 Save-A-Recipe is a Chrome Manifest V3 browser
@@ -17,7 +17,7 @@ recipes are then viewable from Drive or the `sar-kmp` mobile/desktop app.
 - Webpack (bundles the background service worker + Firebase SDK)
 - Jest + jsdom + Babel for tests; ESLint + Prettier for lint/format
 - Env-var substitution at build time (`scripts/substitute-env.js`, `.env` / `.env.local`)
-- Shared CSS design tokens in `common/theme.css` (Hanken Grotesk font via remote `@import`)
+- Shared CSS design tokens in `common/theme.css` (system font)
 
 ## Current status
 - **Overall:** Mature and functional; core save flow, auth, and the visual redesign are all shipped. Not yet published to the Chrome Web Store.
@@ -31,24 +31,26 @@ recipes are then viewable from Drive or the `sar-kmp` mobile/desktop app.
   - Shared "quiet utility" design system (`common/theme.css`): warm-neutral palette, single terracotta accent, hairline borders, 8px radius, restrained motion, reduced-motion support.
 - **In progress:** Desktop Firefox packaging and Firebase authentication are implemented. Live Mac testing, Google OAuth configuration, and Mozilla signing remain pending.
 - **Planned / backlog:**
+  - Quota and credits in Settings → Account, needs `GET /v1/user/quota` in sar-srv ([story](../feature-requests/quota-usage.md), BACKLOG 21).
   - Recipe conflict resolution UI when a cached URL's content changed (US-12, EXT).
   - "Save Recipe" item in the icon context menu (US-15, EXT).
   - Chrome Web Store listing: screenshots, description, privacy policy, ToS (US-17, EXT).
   - CI/CD packaging: automated zip / version bump on release (US-17, EXT).
-  - Non-recipe analytics logging (US-10) — backend work in `sar-srv`.
 - **Known issues:**
-  - Google Fonts dependency in `common/theme.css` (`@import url(...)`) causes FOUT and needs network access; fix is to self-host the Hanken Grotesk woff2 files and switch to `@font-face`.
+  - The quota message (HTTP 429) says "Try again tomorrow" even when the monthly limit is used up (`common/error-utils.js`).
   - Test coverage gaps: `email-provider.js` has 0% tests; overall ~73.7% statements / ~69.1% branches.
   - `node_modules/.bin/cross-env` can revert from symlink to plain file after some npm ops, breaking `build:local` (see CLAUDE.md for the fix).
 
 ## Active work
 | Item | Status | Doc |
 |---|---|---|
-| Chrome Web Store listing / release packaging | Backlog | — |
+| Chrome Web Store and Firefox Add-ons listings | Checklists in review (#38) | [docs/store-publication.md](docs/store-publication.md) |
 | Recipe conflict resolution UI (US-12) | Backlog | — |
-| Self-host Hanken Grotesk font (remove remote `@import`) | Backlog | [CLAUDE.md](CLAUDE.md) |
 
 ## Recent milestones
+- 2026-11-20 — Store readiness: consent before the first page upload, Firefox private windows disabled (#36), registration link in the popup (#35).
+- 2026-11-20 — Backend-first extraction from cleaned page HTML (#34), after permissions were narrowed to the active tab (#32).
+- 2026-11-19 — Firefox build (#28), Google sign-in in the popup (#29), Save-A-Recipe rebrand (#33), remote font removed.
 - 2026-05-30 — Visual redesign shipped: "quiet utility" design system (`common/theme.css`), single in-page bubble, windowless save, OS notifications removed, restyled popup/settings/creator. See `docs/plans/completed/2026-05-30-extension-visual-redesign.md`.
 - 2026-05-22 — Fixed false-logout bug (offscreen recreation race); Chrome storage made source of truth with lazy token validation. See `docs/auth-logout-fix.md`.
 - 2026-04-27 — Added Google Sign-In as a second auth provider via `chrome.identity`. See `docs/plans/completed/2026-04-27-google-signin.md`.
